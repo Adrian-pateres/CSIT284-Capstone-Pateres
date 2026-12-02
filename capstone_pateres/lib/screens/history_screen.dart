@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/book.dart';
+import 'package:capstone_pateres/models/book.dart';
 
 class HistoryScreen extends StatefulWidget {
   final List<BorrowHistory> historyList;
@@ -26,12 +26,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   String _formatDateTime(DateTime dt) {
-    return '\${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')} '
+    return '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')} '
         '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
   }
 
   String _formatDate(DateTime dt) {
-    return '\${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+    return '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
   }
 
   Future<void> _confirmClear() async {
@@ -69,7 +69,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to clear history: \$e')),
+        SnackBar(content: Text('Failed to clear history: $e')),
       );
     } finally {
       if (mounted) {
@@ -140,11 +140,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 2),
-                        Text('Borrower: \${record.borrowerName}'),
-                        Text('Logged: \${_formatDateTime(record.timestamp)}'),
+                        Text('Borrower: ${record.borrowerName}'),
+                        Text('Logged: ${_formatDateTime(record.timestamp)}'),
                         if (isBorrow && record.dueDate != null)
                           Text(
-                            'Due Date: \${_formatDate(record.dueDate!)}',
+                            'Due Date: ${_formatDate(record.dueDate!)}',
                             style: TextStyle(
                               color: Colors.red.shade700,
                               fontWeight: FontWeight.w600,

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import '../models/book.dart';
-import '../services/firebase_service.dart';
-import '../widgets/book_card.dart';
-import 'book_detail_screen.dart';
-import 'history_screen.dart';
+import 'package:capstone_pateres/models/book.dart';
+import 'package:capstone_pateres/services/firebase_service.dart';
+import 'package:capstone_pateres/widgets/book_card.dart';
+import 'package:capstone_pateres/screens/book_detail_screen.dart';
+import 'package:capstone_pateres/screens/history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = 'Failed to connect to Firebase: \$e';
+        _errorMessage = 'Failed to connect to Firebase: $e';
         _isLoading = false;
       });
     }
@@ -199,21 +199,21 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: Row(
                           children: [
                             ChoiceChip(
-                              label: Text('All (\${_books.length})'),
+                              label: Text('All (${_books.length})'),
                               selected: _selectedFilter == 'All',
                               onSelected: (_) =>
                                   setState(() => _selectedFilter = 'All'),
                             ),
                             const SizedBox(width: 8),
                             ChoiceChip(
-                              label: Text('Available (\$availableCount)'),
+                              label: Text('Available ($availableCount)'),
                               selected: _selectedFilter == 'Available',
                               onSelected: (_) =>
                                   setState(() => _selectedFilter = 'Available'),
                             ),
                             const SizedBox(width: 8),
                             ChoiceChip(
-                              label: Text('Borrowed (\$borrowedCount)'),
+                              label: Text('Borrowed ($borrowedCount)'),
                               selected: _selectedFilter == 'Borrowed',
                               onSelected: (_) =>
                                   setState(() => _selectedFilter = 'Borrowed'),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/book.dart';
+import 'package:capstone_pateres/models/book.dart';
 
 class BookDetailScreen extends StatefulWidget {
   final Book book;
@@ -21,7 +21,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
   bool _isSaving = false;
 
   String _formatDate(DateTime date) {
-    return '\${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   }
 
   Future<void> _handleBorrow() async {
@@ -35,12 +35,12 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
       _borrowerController.clear();
       if (!mounted) return; 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Borrowed "\${widget.book.title}" successfully!')),
+        SnackBar(content: Text('Borrowed "${widget.book.title}" successfully!')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error saving to Firebase: \$e')),
+        SnackBar(content: Text('Error saving to Firebase: $e')),
       );
     } finally {
       if (mounted) {
@@ -54,7 +54,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Return Book'),
-        content: Text('Mark "\${widget.book.title}" as returned?'),
+        content: Text('Mark "${widget.book.title}" as returned?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -77,12 +77,12 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
       await widget.onStatusChanged(widget.book, previousBorrower, false);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Returned "\${widget.book.title}" successfully!')),
+        SnackBar(content: Text('Returned "${widget.book.title}" successfully!')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error updating Firebase: \$e')),
+        SnackBar(content: Text('Error updating Firebase: $e')),
       );
     } finally {
       if (mounted) {
@@ -124,7 +124,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                           visualDensity: VisualDensity.compact,
                         ),
                         Text(
-                          'ID: \${book.id}',
+                          'ID: ${book.id}',
                           style: Theme.of(context).textTheme.labelMedium,
                         ),
                       ],
@@ -139,7 +139,7 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'By \${book.author}',
+                      'By ${book.author}',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../models/book.dart';
+import 'package:capstone_pateres/models/book.dart';
 
 class BookCard extends StatelessWidget {
   final Book book;
@@ -12,7 +12,7 @@ class BookCard extends StatelessWidget {
   });
 
   String _formatDate(DateTime date) {
-    return '\${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   }
 
   String _dueStatusText(DateTime dueDate) {
@@ -22,11 +22,11 @@ class BookCard extends StatelessWidget {
     final difference = due.difference(today).inDays;
 
     if (difference < 0) {
-      return 'Overdue by \${difference.abs()} day(s)';
+      return 'Overdue by ${difference.abs()} day(s)';
     } else if (difference == 0) {
       return 'Due today';
     }
-    return 'Due in \$difference day(s)';
+    return 'Due in $difference day(s)';
   }
 
   @override
@@ -63,7 +63,7 @@ class BookCard extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.only(top: 6),
                 child: Text(
-                  'Due: \${_formatDate(book.dueDate!)} (${_dueStatusText(book.dueDate!)}) •${book.borrowerName}',
+                  'Due: ${_formatDate(book.dueDate!)} (${_dueStatusText(book.dueDate!)}) •${book.borrowerName}',
                   style: TextStyle(
                     color: isOverdue
                         ? Colors.red.shade900
