@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:capstone_pateres/models/book.dart';
-import 'package:capstone_pateres/services/firebase_service.dart';
-import 'package:capstone_pateres/widgets/book_card.dart';
-import 'package:capstone_pateres/screens/book_detail_screen.dart';
-import 'package:capstone_pateres/screens/history_screen.dart';
+import '../models/book.dart';
+import '../services/firebase_service.dart';
+import '../widgets/book_card.dart';
+import 'book_detail_screen.dart';
+import 'history_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -48,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _errorMessage = 'Failed to connect to Firebase: $e';
+        _errorMessage = 'Failed to connect to Firebase: \$e';
         _isLoading = false;
       });
     }
@@ -64,7 +64,10 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _books = updatedBooks;
       _history = updatedHistory;
-      final refreshedBook = _books.firstWhere((b) => b.id == book.id);
+      final refreshedBook = _books.firstWhere(
+        (b) => b.id == book.id,
+        orElse: () => book,
+      );
       book.isBorrowed = refreshedBook.isBorrowed;
       book.borrowerName = refreshedBook.borrowerName;
       book.borrowedDate = refreshedBook.borrowedDate;
@@ -76,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
     await _firebaseService.clearHistory();
     if (!mounted) return;
     setState(() {
-      _history = [];
+      _history.clear();
     });
   }
 
@@ -111,7 +114,7 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
-            tooltip: 'Sync with Database',
+            tooltip: 'Sync with Firebase',
             onPressed: _isLoading ? null : _loadData,
           ),
           IconButton(
@@ -140,6 +143,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        const Icon(Icons.cloud_off, size: 48, color: Colors.red),
+                        const SizedBox(height: 12),
                         Text(
                           _errorMessage!,
                           textAlign: TextAlign.center,
@@ -185,59 +190,72 @@ class _HomeScreenState extends State<HomeScreen> {
                         },
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 16.0, vertical: 4.0),
-                      child: Row(
-                        children: [
-                          ChoiceChip(
-                            label: Text('All (${_books.length})'),
-                            selected: _selectedFilter == 'All',
-                            onSelected: (_) =>
-                                setState(() => _selectedFilter = 'All'),
-                          ),
-                          const SizedBox(width: 8),
-                          ChoiceChip(
-                            label: Text('Available ($availableCount)'),
-                            selected: _selectedFilter == 'Available',
-                            onSelected: (_) =>
-                                setState(() => _selectedFilter = 'Available'),
-                          ),
-                          const SizedBox(width: 8),
-                          ChoiceChip(
-                            label: Text('Borrowed ($borrowedCount)'),
-                            selected: _selectedFilter == 'Borrowed',
-                            onSelected: (_) =>
-                                setState(() => _selectedFilter = 'Borrowed'),
-                          ),
-                        ],
+                    SizedBox(
+                      width: double.infinity,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16.0, vertical: 4.0),
+                        child: Row(
+                          children: [
+                            ChoiceChip(
+                              label: Text('All (\${_books.length})'),
+                              selected: _selectedFilter == 'All',
+                              onSelected: (_) =>
+                                  setState(() => _selectedFilter = 'All'),
+                            ),
+                            const SizedBox(width: 8),
+                            ChoiceChip(
+                              label: Text('Available (\$availableCount)'),
+                              selected: _selectedFilter == 'Available',
+                              onSelected: (_) =>
+                                  setState(() => _selectedFilter = 'Available'),
+                            ),
+                            const SizedBox(width: 8),
+                            ChoiceChip(
+                              label: Text('Borrowed (\$borrowedCount)'),
+                              selected: _selectedFilter == 'Borrowed',
+                              onSelected: (_) =>
+                                  setState(() => _selectedFilter = 'Borrowed'),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 4),
                     Expanded(
-                      child: filteredBooks.isEmpty
-                          ? const Center(
-                              child: Text('No matching books found.'))
-                          : ListView.builder(
-                              itemCount: filteredBooks.length,
-                              itemBuilder: (context, index) {
-                                final book = filteredBooks[index];
-                                return BookCard(
-                                  book: book,
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => BookDetailScreen(
-                                          book: book,
-                                          onStatusChanged: _updateBookStatus,
+                      child: RefreshIndicator(
+                        onRefresh: _loadData,
+                        child: filteredBooks.isEmpty
+                            ? ListView(
+                                children: const [
+                                  SizedBox(height: 120),
+                                  Center(
+                                      child: Text('No matching books found.')),
+                                ],
+                              )
+                            : ListView.builder(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                itemCount: filteredBooks.length,
+                                itemBuilder: (context, index) {
+                                  final book = filteredBooks[index];
+                                  return BookCard(
+                                    book: book,
+                                    onTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => BookDetailScreen(
+                                            book: book,
+                                            onStatusChanged: _updateBookStatus,
+                                          ),
                                         ),
-                                      ),
-                                    );
-                                  },
-                                );
-                              },
-                            ),
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
+                      ),
                     ),
                   ],
                 ),
