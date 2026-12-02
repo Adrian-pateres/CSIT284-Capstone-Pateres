@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:capstone_pateres/models/book.dart';
+import '../models/book.dart';
 
 class HistoryScreen extends StatefulWidget {
   final List<BorrowHistory> historyList;
@@ -16,15 +16,22 @@ class HistoryScreen extends StatefulWidget {
 }
 
 class _HistoryScreenState extends State<HistoryScreen> {
+  late List<BorrowHistory> _records;
   bool _isClearing = false;
 
+  @override
+  void initState() {
+    super.initState();
+    _records = List<BorrowHistory>.from(widget.historyList);
+  }
+
   String _formatDateTime(DateTime dt) {
-    return '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')} '
+    return '\${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')} '
         '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
   }
 
   String _formatDate(DateTime dt) {
-    return '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
+    return '\${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')}';
   }
 
   Future<void> _confirmClear() async {
@@ -53,14 +60,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
     try {
       await widget.onClearHistory();
       if (!mounted) return;
-      setState(() {});
+      setState(() {
+        _records.clear();
+      });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('History cleared from Firebase.')),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to clear history: $e')),
+        SnackBar(content: Text('Failed to clear history: \$e')),
       );
     } finally {
       if (mounted) {
@@ -75,7 +84,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       appBar: AppBar(
         title: const Text('Borrowing History'),
         actions: [
-          if (widget.historyList.isNotEmpty)
+          if (_records.isNotEmpty)
             IconButton(
               icon: _isClearing
                   ? const SizedBox(
@@ -89,20 +98,29 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
         ],
       ),
-      body: widget.historyList.isEmpty
+      body: _records.isEmpty
           ? const Center(
-              child: Text('No borrow or return history yet.'),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.history, size: 48, color: Colors.grey),
+                  SizedBox(height: 8),
+                  Text('No borrow or return history yet.'),
+                ],
+              ),
             )
           : ListView.builder(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              itemCount: widget.historyList.length,
+              itemCount: _records.length,
               itemBuilder: (context, index) {
-                final record = widget.historyList[index];
+                final record = _records[index];
                 final isBorrow = record.action == 'Borrowed';
                 return Card(
                   margin:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                   child: ListTile(
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     leading: CircleAvatar(
                       backgroundColor: isBorrow
                           ? Colors.orange.shade100
@@ -121,11 +139,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Borrower: ${record.borrowerName}'),
-                        Text('Logged: ${_formatDateTime(record.timestamp)}'),
+                        const SizedBox(height: 2),
+                        Text('Borrower: \${record.borrowerName}'),
+                        Text('Logged: \${_formatDateTime(record.timestamp)}'),
                         if (isBorrow && record.dueDate != null)
                           Text(
-                            'Due Date: ${_formatDate(record.dueDate!)}',
+                            'Due Date: \${_formatDate(record.dueDate!)}',
                             style: TextStyle(
                               color: Colors.red.shade700,
                               fontWeight: FontWeight.w600,
@@ -138,6 +157,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                         record.action,
                         style: TextStyle(
                           fontSize: 12,
+                          fontWeight: FontWeight.w600,
                           color: isBorrow
                               ? Colors.orange.shade900
                               : Colors.green.shade900,
@@ -146,6 +166,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       backgroundColor: isBorrow
                           ? Colors.orange.shade50
                           : Colors.green.shade50,
+                      side: BorderSide.none,
                     ),
                   ),
                 );
